@@ -1,0 +1,6 @@
+name,lat,lon,visit_min,opens,closes,score_friends,score_bf
+Cafe,0.02,0.00,30,8,20,3,3
+Museum,0.05,0.00,90,10,18,5,9
+Bar,0.00,0.05,120,18,24,9,4
+Beach,0.00,-0.06,150,6,20,8,6
+Market,0.03,0.03,60,9,12,6,2
