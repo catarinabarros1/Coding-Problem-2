@@ -31,3 +31,8 @@ Limitation: greedy isn't guaranteed to find the best plan. A small early pick ca
 - What to expect: my friends share one visited list across six days, so they will probably run out of places after about three days. My boyfriend starts with an empty list, so he gets all 19 places again. If a day prints "nothing fits", that means the planner ran out of places, not that something is broken.
 
 - Next I will load the files in Python and check that the times and scores come out as numbers.
+
+**Dec 15, 2026, morning - Adding loaders and formtting time**
+- Fixed test csv extension that I had wrong
+- Storing times as minutes since midight to easily deal with integers 
+- Time checked for three different formats and works

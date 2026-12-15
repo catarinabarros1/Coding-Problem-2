@@ -19,7 +19,20 @@ def load_places(csv_path):
 
     Runtime: O(n) for n places.
     """
-    pass
+    with open(csv_path, mode='r', newline='', encoding='utf-8') as file:
+        reader = csv.DictReader(file)
+        places =[]
+        for row in reader:
+            row["lat"]=float(row["lat"]) 
+            row["lon"]=float(row["lon"])
+            row["visit_min"]=int(row["visit_min"])
+            row["opens"]=round(float(row["opens"]) *60)
+            row["closes"]=round(float(row["closes"]) *60)
+            row["score_friends"]=int(row["score_friends"])
+            row["score_bf"]=int(row["score_bf"])
+            places.append(row)
+    return places
+            
 
 def load_days(csv_path):
     """Reads the days file into a list of dictionaries.
@@ -35,7 +48,15 @@ def load_days(csv_path):
 
     Runtime: O(d) for d days.
     """
-    pass
+    with open(csv_path, mode='r', newline='', encoding='utf-8') as file:
+        reader = csv.DictReader(file)
+        days =[]
+        for row in reader:
+            row["start"]=round(float(row["start"]) *60)
+            row["end"]=round(float(row["end"]) *60)
+            days.append(row)
+    return days
+            
 
 def format_time(minutes_since_midnight):
     """Turns minutes since midnight into text for printing.
@@ -48,7 +69,9 @@ def format_time(minutes_since_midnight):
 
     Runtime: O(1).
     """
-    pass
+    hours = minutes_since_midnight//60
+    leftover = minutes_since_midnight%60
+    return f"{hours:02d}:{leftover:02d}"
 
 def travel_minutes(p1, p2):
     """Estimates the travel time between two points.
@@ -114,4 +137,10 @@ def plan_day(day, places, visited):
 
 
 if __name__ == "__main__":
-    pass 
+    days = load_days("test_days.csv")
+    places = load_places("test_places.csv")
+    print(places[1]) # should be museum
+    print(days[0]) #first day
+    print(format_time(600))
+    print(format_time(930))
+    print(format_time(67))
