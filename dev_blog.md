@@ -37,8 +37,18 @@ Limitation: greedy isn't guaranteed to find the best plan. A small early pick ca
 - Storing times as minutes since midight to easily deal with integers 
 - Time checked for three different formats and works
 
-**Dec 15, 2026, morning - Adding tarvel time formula**
+**Dec 15, 2026, morning - Adding travel time formula**
 - Wrote the function to estimate traveling time and tested with test files
 - The function uses ceiling so the estimate is never short and you don't risk being late
 - A limitation is that roads are not straight lines so MINUTES_PER_KM is only an estimate
 - Travel time is the straight-line distance between two points with the constants explained in previous entries. A flat grid is good enough inside one city, because things are only a few km apart, so Earth's curve changes by a negligible amount.
+
+**Dec 15, 2026 – Adding check_stop**
+
+- check_stop decides if I can visit a place from where I am right now. It returns None if any of these is true: I'd arrive before it opens, I'd leave after it closes, or I wouldn't have time to get back home before the day ends. Otherwise it returns (arrive, leave). There is no waiting a place that isn't open yet is just not a candidate at that moment.
+
+- Bugs: first I got None for every place because I'd left HOME_LAT and HOME_LON set to Praia de Camburi while my test places are around (0, 0), so home was thousands of km away and the get-home check rejected everything. I set the home constants to 0 for testing and I'll switch them back for the real data.
+
+- Tests: I tested each rejection reason separately and all matched my hand calculations: Market at 09:00 gives (560, 620), Market at 11:00 gives None (closes at 12:00), Museum at 09:00 gives None (opens at 10:00), Museum at 10:00 gives (624, 714), Bar at 09:00 gives None (opens at 18:00), and Beach with the day ending at 10:00 gives None (no time to get home).
+
+- Next is the greedy loop in plan day.

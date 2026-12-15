@@ -114,7 +114,17 @@ def check_stop(place, now, curr_p, day_end):
 
     Runtime: O(1).
     """
-    pass
+    arrive = now + travel_minutes(curr_p, (place["lat"], place["lon"]))
+    leave = arrive + place["visit_min"]
+    if arrive < place["opens"]:
+        return None # not a candidate, it is not open
+    if leave > place["closes"]:
+        return None # doesnt make sense to leave after a place is already closed
+    home_time = leave + travel_minutes((place["lat"], place["lon"]), (0, 0)) #0, 0 for testing
+    if home_time > day_end:
+        return None
+    return (arrive, leave)
+
 
 def plan_day(day, places, visited):
     """Plans one day with the greedy rule.
@@ -144,8 +154,20 @@ def plan_day(day, places, visited):
 if __name__ == "__main__":
     days = load_days("test_days.csv")
     places = load_places("test_places.csv")
+    print(places)
     last_place = places[0]
-    for place in places:
-        print("From home to", place["name"], travel_minutes((0,0), (place["lat"], place["lon"])))
-        print("From", last_place["name"], "to", place["name"], travel_minutes((last_place["lat"], last_place["lon"]), (place["lat"], place["lon"])))
-        last_place = place
+    places = {p["name"] : p for p in load_places("test_places.csv")}
+
+    home = (0, 0)
+
+    print(check_stop(places["Market"], 540, home, 1200)) # (560, 620)
+
+    print(check_stop(places["Market"], 660, home, 1200)) # None
+
+    print(check_stop(places["Museum"], 540, home, 1200)) # None
+
+    print(check_stop(places["Museum"], 600, home, 1200)) # (624, 714)
+
+    print(check_stop(places["Bar"], 540, home, 1200)) # None
+
+    print(check_stop(places["Beach"], 540, home, 600)) # None
