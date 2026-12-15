@@ -21,3 +21,13 @@ Details I decided:
 Limitation: greedy isn't guaranteed to find the best plan. A small early pick can use up the time a bigger one needed. Professor Brooks replied to my proposal email suspecting dynamic programming might be needed for the best total score. I plan to build a small example where greedy loses, and I will document why I think greedy is still reasonable here.
 
 -Test data: I made a small fake world with six places around a pretend home at (0, 0), so I can predict every result by hand. Each place tests one rule: the Museum closes at 18:00, the Bar opens at 18:00 (so it's skipped if I arrive earlier), and the Market closes at 12:00 (so it only fits in the morning). Cafe and Market tie on the first pass, which tests that the first place in the file wins. The test days use two friends days in a row to check that the visited list carries over, and one boyfriend day with a late start to check that his list starts empty. A separate two-place file shows a case where greedy gives a worse plan than the best one.
+
+**Dec 14, 2026 – Adding my real data**
+
+-I created places.csv and days.csv, the two input files for the planner. places.csv has 19 places in Vitória and Vila Velha, including some of my own favorites and the classic tourist spots. Each place has coordinates, a visit time, opening and closing hours, and two scores from 0 to 10, one for my friends and one for my boyfriend. I gave the historic and touristy places a higher score for him since it's his first time in Brazil, and the beaches and seafood a higher score for my friends. days.csv has 14 days: six friends days (Dec 28 to 30 and Jan 2 to 4) and eight boyfriend days (Jan 5 to 12). I left out Dec 31 and Jan 1 because I have plans, and the two arrival days (Dec 28 and Jan 5) start later.
+
+- I wrote the data before running any code, so I can't tune the scores to get a nicer-looking plan.
+
+- What to expect: my friends share one visited list across six days, so they will probably run out of places after about three days. My boyfriend starts with an empty list, so he gets all 19 places again. If a day prints "nothing fits", that means the planner ran out of places, not that something is broken.
+
+- Next I will load the files in Python and check that the times and scores come out as numbers.
