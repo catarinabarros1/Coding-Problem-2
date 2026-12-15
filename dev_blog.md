@@ -36,3 +36,9 @@ Limitation: greedy isn't guaranteed to find the best plan. A small early pick ca
 - Fixed test csv extension that I had wrong
 - Storing times as minutes since midight to easily deal with integers 
 - Time checked for three different formats and works
+
+**Dec 15, 2026, morning - Adding tarvel time formula**
+- Wrote the function to estimate traveling time and tested with test files
+- The function uses ceiling so the estimate is never short and you don't risk being late
+- A limitation is that roads are not straight lines so MINUTES_PER_KM is only an estimate
+- Travel time is the straight-line distance between two points with the constants explained in previous entries. A flat grid is good enough inside one city, because things are only a few km apart, so Earth's curve changes by a negligible amount.

@@ -88,7 +88,12 @@ def travel_minutes(p1, p2):
 
     Runtime: O(1).
     """
-    pass
+    lat1, lon1 = p1
+    lat2, lon2 = p2
+    north_south_km = (lat2-lat1)*KM_PER_DEGREE
+    east_west_km = (lon2-lon1)*KM_PER_DEGREE
+    dist = math.sqrt((north_south_km*north_south_km) + (east_west_km*east_west_km))
+    return math.ceil(dist*MINUTES_PER_KM)
 
 def check_stop(place, now, curr_p, day_end):
     """Checks whether a place can be visited from the current position.
@@ -139,8 +144,8 @@ def plan_day(day, places, visited):
 if __name__ == "__main__":
     days = load_days("test_days.csv")
     places = load_places("test_places.csv")
-    print(places[1]) # should be museum
-    print(days[0]) #first day
-    print(format_time(600))
-    print(format_time(930))
-    print(format_time(67))
+    last_place = places[0]
+    for place in places:
+        print("From home to", place["name"], travel_minutes((0,0), (place["lat"], place["lon"])))
+        print("From", last_place["name"], "to", place["name"], travel_minutes((last_place["lat"], last_place["lon"]), (place["lat"], place["lon"])))
+        last_place = place
