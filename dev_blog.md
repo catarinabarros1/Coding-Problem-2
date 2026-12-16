@@ -52,3 +52,22 @@ Limitation: greedy isn't guaranteed to find the best plan. A small early pick ca
 - Tests: I tested each rejection reason separately and all matched my hand calculations: Market at 09:00 gives (560, 620), Market at 11:00 gives None (closes at 12:00), Museum at 09:00 gives None (opens at 10:00), Museum at 10:00 gives (624, 714), Bar at 09:00 gives None (opens at 18:00), and Beach with the day ending at 10:00 gives None (no time to get home).
 
 - Next is the greedy loop in plan day.
+
+**Dec 15, 2026, night – plan_day the main greedy loop**
+
+- The function plans one day. It starts at the day's start time at home, then repeats: go through every place this group hasn't visited, ask check_stop if it works from where I am right now, compute score / (leave - now) for the ones that do, and pick the best. I record that stop, add it to the group's visited set, move the clock to its leave time and my position to the place, and repeat. When nothing passes check_stop the day ends. Ties go to the first place in the file because I use >.
+
+- Bugs: I had the "pick the best / stop the day" block indented inside the for loop, so it ran after every single place instead of once after looking at all of them. I also  used append on a set, and used the loop variable (the last place in the file) instead of the winner when updating the time and position. The last two were using leave instead of best_leave, and putting the ratio in the stop instead of the score.
+
+Expected results on the test data (home at 0,0):
+- Dec 28 (friends): Cafe 09:10-09:40, Market 09:55-10:55, Museum 11:12-12:42, Beach 13:19-15:49, which in minutes is [('Cafe', 550, 580, 3), ('Market', 595, 655, 6), ('Museum', 672, 762, 5), ('Beach', 799, 949, 8)].
+- Dec 29 (friends, same visited set): [] because everything the friends can reach is already visited and the Bar never fits.
+- Jan 5 (boyfriend, new empty set): [('Museum', 924, 1014, 9), ('Cafe', 1028, 1058, 3), ('Bar', 1084, 1204, 4)].
+- The Cafe and the Market tie at 0.075 on the first pass, and the Cafe wins because it comes first in the file.
+
+What it printed: 
+[('Cafe', 550, 580, 3), ('Market', 595, 655, 6), ('Museum', 672, 762, 5), ('Beach', 799, 949, 8)]
+[]
+[('Museum', 924, 1014, 9), ('Cafe', 1028, 1058, 3), ('Bar', 1084, 1204, 4)]
+
+Next: main and printing the itinerary in HH:MM.

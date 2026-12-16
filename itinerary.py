@@ -148,26 +148,55 @@ def plan_day(day, places, visited):
     Runtime: O(n^2) for n places, since each pass scans all n places and
     there are at most n passes.
     """
-    pass
+    # pick which score column to use
+    key ="score_"
+    if day["group"] == "friends":
+        key+="friends"
+    else:
+        key+="bf"  
+
+    now = day["start"] #current_time
+    here = (0, 0) #zero for testing, use home constants
+    stops = [] #plan for the day in order
+    keep_going = True
+    while keep_going: #each pass choses one stop
+        #reset best candidate
+        best_place = None
+        best_ratio = 0
+        best_arrive = None
+        best_leave = None
+
+       #keep the place with best ratio
+        for place in places:
+            if place["name"] in visited:
+                continue #already seen
+            result = check_stop(place, now, here, day["end"])
+            if result == None:
+                continue #closed, no time to be back home
+            arrive, leave = result
+            ratio = place[key]/(leave-now) #score per minute (trip+visit)
+            if ratio > best_ratio:
+                best_place = place
+                best_ratio = ratio
+                best_arrive = arrive
+                best_leave = leave
+
+        if best_place == None: #nothing fits, day is over
+            keep_going = False
+        else:
+            stops.append((best_place["name"], best_arrive, best_leave, best_place[key]))
+            visited.add(best_place["name"]) #mark as visited
+            now = best_leave
+            here = (best_place["lat"], best_place["lon"])
+    return stops
+
+
 
 
 if __name__ == "__main__":
-    days = load_days("test_days.csv")
     places = load_places("test_places.csv")
-    print(places)
-    last_place = places[0]
-    places = {p["name"] : p for p in load_places("test_places.csv")}
-
-    home = (0, 0)
-
-    print(check_stop(places["Market"], 540, home, 1200)) # (560, 620)
-
-    print(check_stop(places["Market"], 660, home, 1200)) # None
-
-    print(check_stop(places["Museum"], 540, home, 1200)) # None
-
-    print(check_stop(places["Museum"], 600, home, 1200)) # (624, 714)
-
-    print(check_stop(places["Bar"], 540, home, 1200)) # None
-
-    print(check_stop(places["Beach"], 540, home, 600)) # None
+    days = load_days("test_days.csv")
+    friends = set()
+    print(plan_day(days[0], places, friends))
+    print(plan_day(days[1], places, friends))
+    print(plan_day(days[2], places, set()))
