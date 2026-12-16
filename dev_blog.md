@@ -71,3 +71,84 @@ What it printed:
 [('Museum', 924, 1014, 9), ('Cafe', 1028, 1058, 3), ('Bar', 1084, 1204, 4)]
 
 Next: main and printing the itinerary in HH:MM.
+
+
+
+**Dec 16, 2026, night – main and result**
+- Program now runs until the end. The command I ran was: python itinerary.py places.csv days.csv
+- I decided to use visited as a dict of sets because my friends and my boyfriend each have their own list of places seen. All the friends days share one set, so a place is not repeated for them, and my boyfriend's set starts empty so he can still see places my friends already saw.
+- Bug: days with no stops printed only the date and never said "nothing fits". I had put the "nothing fits" check inside the loop over the stops, so a day with no stops never reached it. I moved the check before the loop (if not stops) so empty days print it.
+- Result: every day in days.csv now prints. Days that come after the places run out say "nothing fits", which is expected, since each group can only see each place once and I only have 19 places. The friends run out of places on their fourth day, and my boyfriend on his fourth.
+- Something I didn't think about: when I wrote places.csv I gave every park and beach opening hours of 0 to 24 mechanically, without asking whether that was reasonable. A place being open 24 hours means the planner would happily send us to a beach at 3 a.m. I changed the parks and beaches to realistic hours (about 5:00 or 6:00 to 22:00).
+- Checking the result: I went through the printed itinerary by hand. For every day I checked that the stops are in time order, that nothing starts before the day's start or ends after its end, and that no place shows up twice for the same group. All three passed.
+- I also checked opening hours stop by stop against places.csv. For example, the Palácio Anchieta visit (11:42-12:42) falls inside its 9-17 hours, and the beaches and parks fall inside their 5/6-22 hours.
+- I spot-checked two travel gaps by hand with the formula: home to Curva da Jurema is about 14 minutes (so arriving at 13:14 on Dec 28 matches), and Praia da Costa to Mercado da Vila Rubim is 28 minutes (12:28 to 12:56). Both matched the program.
+- Every place was used exactly once per group (19 for the friends, 19 for my boyfriend), which is why the later days print "nothing fits". 
+- Greedy showed up in my real data: on Jan 5 my boyfriend's highest-scored place, the Convento da Penha (10), could have fit on its own (it closes at 17:00 and I'd be there around 15:26). But the Paneleiras has a better ratio (9 / 73 minutes vs 10 / 116), so greedy took it first, and after that the Convento no longer fit before closing. It ended up on Jan 6, so nothing was lost, but it's an example of an early choice using up time that a better place needed.
+- Daju Bistro and Ladolina are basically at the same spot, so the 0-minute travel between them is realistic, not a data error.
+
+What it printed:
+
+2026-12-28 friends
+  13:14-13:59 Curva da Jurema (score 5)
+  14:01-15:01 Fuscafe (score 6)
+  15:06-15:46 Praca do Papa (score 4)
+  15:51-17:21 Daju Bistro (score 8)
+  17:21-18:51 Ladolina (score 7)
+  18:57-20:12 Parque Pedra da Cebola (score 6)
+2026-12-29 friends
+  09:11-10:41 Praia da Ilha do Frade (score 7)
+  10:58-12:28 Praia da Costa (score 8)
+  12:56-13:56 Mercado da Vila Rubim (score 6)
+  13:57-14:27 Escadaria de Sao Diogo (score 3)
+  14:30-15:00 Catedral Metropolitana de Vitoria (score 3)
+  15:04-15:49 Parque Moscoso (score 4)
+  16:07-17:37 Ilha das Caieiras (score 8)
+  18:21-19:51 Praia de Itapua (score 6)
+2026-12-30 friends
+  09:13-10:13 Paneleiras de Goiabeiras (score 5)
+  10:39-12:09 Convento da Penha (score 6)
+  12:11-13:11 Parque da Prainha (score 4)
+  13:36-14:36 Palacio Anchieta (score 4)
+  14:38-15:38 Parque Gruta da Onca (score 3)
+2027-01-02 friends
+  nothing fits
+2027-01-03 friends
+  nothing fits
+2027-01-04 friends
+  nothing fits
+2027-01-05 bf
+  15:13-16:13 Paneleiras de Goiabeiras (score 9)
+  16:29-17:09 Praca do Papa (score 7)
+  17:19-18:19 Parque da Prainha (score 7)
+  18:33-19:18 Curva da Jurema (score 5)
+  19:38-20:23 Parque Moscoso (score 5)
+2027-01-06 bf
+  09:35-10:05 Catedral Metropolitana de Vitoria (score 6)
+  10:08-10:38 Escadaria de Sao Diogo (score 6)
+  10:39-11:39 Mercado da Vila Rubim (score 8)
+  11:42-12:42 Palacio Anchieta (score 8)
+  13:06-14:36 Convento da Penha (score 10)
+  14:39-16:09 Praia da Costa (score 6)
+  16:32-17:47 Parque Pedra da Cebola (score 6)
+  18:03-19:33 Ilha das Caieiras (score 7)
+2027-01-07 bf
+  09:14-10:14 Fuscafe (score 4)
+  10:36-11:36 Parque Gruta da Onca (score 5)
+  12:04-13:34 Praia da Ilha do Frade (score 5)
+  13:41-15:11 Daju Bistro (score 6)
+  15:11-16:41 Ladolina (score 5)
+  17:10-18:40 Praia de Itapua (score 5)
+2027-01-08 bf
+  nothing fits
+2027-01-09 bf
+  nothing fits
+2027-01-10 bf
+  nothing fits
+2027-01-11 bf
+  nothing fits
+2027-01-12 bf
+  nothing fits
+
+- Next: greedy failure
+

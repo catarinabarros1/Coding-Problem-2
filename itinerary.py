@@ -1,7 +1,9 @@
 import csv, math, sys
 KM_PER_DEGREE = 111 
 MINUTES_PER_KM = 4.2
-HOME_LAT = -20.2780
+
+#Praia de camburi
+HOME_LAT = -20.2780 
 HOME_LON = -40.2750
 
 def load_places(csv_path):
@@ -120,7 +122,7 @@ def check_stop(place, now, curr_p, day_end):
         return None # not a candidate, it is not open
     if leave > place["closes"]:
         return None # doesnt make sense to leave after a place is already closed
-    home_time = leave + travel_minutes((place["lat"], place["lon"]), (0, 0)) #0, 0 for testing
+    home_time = leave + travel_minutes((place["lat"], place["lon"]), (HOME_LAT, HOME_LON)) #0, 0 for testing
     if home_time > day_end:
         return None
     return (arrive, leave)
@@ -155,37 +157,37 @@ def plan_day(day, places, visited):
     else:
         key+="bf"  
 
-    now = day["start"] #current_time
-    here = (0, 0) #zero for testing, use home constants
-    stops = [] #plan for the day in order
+    now = day["start"] # current_time
+    here = (HOME_LAT, HOME_LON) #zero for testing, use home constants
+    stops = [] # plan for the day in order
     keep_going = True
-    while keep_going: #each pass choses one stop
-        #reset best candidate
+    while keep_going: # each pass choses one stop
+        # reset best candidate
         best_place = None
         best_ratio = 0
         best_arrive = None
         best_leave = None
 
-       #keep the place with best ratio
+       # keep the place with best ratio
         for place in places:
             if place["name"] in visited:
-                continue #already seen
+                continue # already seen
             result = check_stop(place, now, here, day["end"])
             if result == None:
-                continue #closed, no time to be back home
+                continue # closed, no time to be back home
             arrive, leave = result
-            ratio = place[key]/(leave-now) #score per minute (trip+visit)
+            ratio = place[key]/(leave-now) # score per minute (trip+visit)
             if ratio > best_ratio:
                 best_place = place
                 best_ratio = ratio
                 best_arrive = arrive
                 best_leave = leave
 
-        if best_place == None: #nothing fits, day is over
+        if best_place == None: # nothing fits, day is over
             keep_going = False
         else:
             stops.append((best_place["name"], best_arrive, best_leave, best_place[key]))
-            visited.add(best_place["name"]) #mark as visited
+            visited.add(best_place["name"]) # mark as visited
             now = best_leave
             here = (best_place["lat"], best_place["lon"])
     return stops
@@ -194,9 +196,27 @@ def plan_day(day, places, visited):
 
 
 if __name__ == "__main__":
-    places = load_places("test_places.csv")
-    days = load_days("test_days.csv")
-    friends = set()
-    print(plan_day(days[0], places, friends))
-    print(plan_day(days[1], places, friends))
-    print(plan_day(days[2], places, set()))
+    # file names come from the command line
+    places_csv = sys.argv[1]
+    days_csv = sys.argv[2]
+    places = load_places(places_csv)
+    days = load_days(days_csv)
+    visited = {}  # group name maps to set of place names that group has already seen
+
+    # go through the days in file order, so earlier days use up places first
+    for day in days:
+        # first time we see a group, give it an empty visited set
+        if day["group"] not in visited:
+            visited[day["group"]] = set()
+        # plan the day with this group's set (plan_day adds to it)
+        stops = plan_day(day, places, visited[day["group"]])
+        print(day["date"], day["group"])
+        # empty list means nothing was possible, so say so once
+        if not stops:
+            print("  nothing fits")
+        else:
+            # each stop is (name, arrive, leave, score), times in minutes
+            for s in stops:
+                arrive_ts = format_time(s[1])
+                leave_ts = format_time(s[2])
+                print(f"  {arrive_ts}-{leave_ts} {s[0]} (score {s[3]})")
