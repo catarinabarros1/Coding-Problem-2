@@ -5,6 +5,8 @@ MINUTES_PER_KM = 4.2
 #Praia de camburi
 HOME_LAT = -20.2780 
 HOME_LON = -40.2750
+# HOME_LAT = 0
+# HOME_LON = 0
 
 def load_places(csv_path):
     """Reads the places file into a list of dictionaries.

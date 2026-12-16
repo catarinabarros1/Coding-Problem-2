@@ -1,0 +1,3 @@
+name,lat,lon,visit_min,opens,closes,score_friends,score_bf
+Cafe,0.02,0.00,30,6,22,3,3
+Museum,0.05,0.00,180,6,22,10,10

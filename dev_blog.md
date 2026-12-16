@@ -152,3 +152,17 @@ What it printed:
 
 - Next: greedy failure
 
+**Dec 16, 2026 – Greedy failure experiment and runtime** 
+
+- I made a two-place test where greedy should lose. The day runs from 09:00 to 13:00 and home is at (0, 0). The Cafe is close and quick (30 minute visit, score 3). The Museum is farther and takes much longer (180 minute visit, score 10).
+
+- Expected: greedy compares ratios. The Cafe is 3 / 40 = 0.075 and the Museum is 10 / 204 = 0.049, so it picks the Cafe and leaves at 09:40. From there the Museum would end at 12:54 and getting home would take until 13:18, after the 13:00 end, so it no longer fits. The plan is just the Cafe, with score 3. Going straight to the Museum instead would arrive at 09:24, leave at 12:24, and be home at 12:48, for a score of 10.
+
+- Running python itinerary.py fail_places.csv fail_day.csv gave 2026-12-28 friends, 09:10-09:40 Cafe (score 3). It matches the expected result: only the Cafe, and no Museum.
+
+- Professor Brooks suspected that maximizing the total score might need dynamic programming, and this test shows he was right to suspect it. Greedy only looks at the best ratio right now and never reconsiders. In this example that made it pick the Cafe (score 3) and then lose the Museum (score 10), because after the Cafe there was no longer time to visit the Museum and get home. A better plan existed (go straight to the Museum for 10), and greedy missed it. So my rule is not an optimal algorithm, and I am not claiming otherwise. To find the best total score you would have to compare whole plans, not single next steps. That is what dynamic programming (over sets of visited places) could do, but its number of states doubles with every extra place, and the general problem is hard, so it is outside this exercise. 
+
+- I kept greedy because it is simple, fast, and gives a good plan for a trip, and I document where it fails. I saw the same effect in my real data: on Jan 5 the Convento da Penha would have fit by itself, but the Paneleiras had a better ratio, so greedy took it first and the Convento no longer fit before it closed. It ended up on Jan 6, so nothing was lost.
+
+
+- Runtime: n places and d days: check stop and travel minutes take constant time. Each pass of plan day looks at all n places, and there are at most n passes, so plan day is O(n²). main calls it once per day, so the program is O(d · n²).
